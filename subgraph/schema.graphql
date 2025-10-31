@@ -1,0 +1,303 @@
+# Token and Account Entities
+type Token @entity {
+  "Token contract address"
+  id: ID!
+  name: String!
+  symbol: String!
+  decimals: Int!
+  totalSupply: BigInt!
+  supplyHistory: [SupplyHistory!]! @derivedFrom(field: "token")
+}
+
+type SupplyHistory @entity {
+  "Composite: tokenAddress-timestamp"
+  id: ID!
+  token: Token!
+  timestamp: BigInt!
+  supply: BigInt!
+  change: BigInt!
+}
+
+type Account @entity {
+  "User wallet address"
+  id: ID!
+  balance: BigInt!
+  tokenBalances: [TokenBalance!]! @derivedFrom(field: "account")
+  retirements: [Retirement!]! @derivedFrom(field: "retirer")
+  purchases: [Purchase!]! @derivedFrom(field: "buyer")
+  createdAt: BigInt!
+  lastActive: BigInt!
+}
+
+type TokenBalance @entity {
+  "Composite: accountAddress-tokenAddress"
+  id: ID!
+  account: Account!
+  token: Token!
+  balance: BigInt!
+  lastUpdated: BigInt!
+}
+
+# Transfer and Transaction Entities
+type Transfer @entity {
+  "Transaction hash + log index"
+  id: ID!
+  from: Account!
+  to: Account!
+  value: BigInt!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  transactionHash: Bytes!
+  type: TransferType!
+}
+
+enum TransferType {
+  MINT
+  BURN
+  TRANSFER
+  RETIREMENT
+}
+
+# Carbon Project Entities
+type CarbonProject @entity {
+  "Project ID from contract"
+  id: ID!
+  name: String!
+  description: String!
+  location: String!
+  category: String!
+  methodology: String!
+  registry: String!
+  registryId: String!
+  vintage: Int!
+  totalSupply: BigInt!
+  availableSupply: BigInt!
+  pricePerTon: BigDecimal!
+  projectDeveloper: String!
+  certifications: [String!]!
+  status: ProjectStatus!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+
+  # Market data
+  totalRetired: BigInt!
+  totalSold: BigInt!
+  retirements: [Retirement!]! @derivedFrom(field: "project")
+  listings: [Listing!]! @derivedFrom(field: "project")
+  purchases: [Purchase!]! @derivedFrom(field: "project")
+
+  # Verification
+  isVerified: Boolean!
+  verificationDate: BigInt
+  verifier: String
+  ipfsHash: String
+}
+
+enum ProjectStatus {
+  ACTIVE
+  SOLD_OUT
+  RETIRED
+  SUSPENDED
+  VERIFIED
+}
+
+# Retirement and Certificate Entities
+type Retirement @entity {
+  "Retirement event ID"
+  id: ID!
+  retirer: Account!
+  project: CarbonProject!
+  amount: BigInt!
+  reason: String!
+  dedication: String
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  transactionHash: Bytes!
+
+  # Certificate
+  certificateId: BigInt!
+  certificateUri: String!
+  ipfsHash: String!
+  zkProof: Bytes!
+
+  # Verification
+  isVerified: Boolean!
+  verificationTimestamp: BigInt
+  auditTrailHash: Bytes!
+}
+
+type RetirementCertificate @entity {
+  "SBT token ID"
+  id: ID!
+  tokenId: BigInt!
+  owner: Account!
+  retirement: Retirement!
+  metadataUri: String!
+  ipfsHash: String!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+}
+
+# Marketplace Entities
+type Listing @entity {
+  "Listing ID"
+  id: ID!
+  project: CarbonProject!
+  seller: Account!
+  amount: BigInt!
+  pricePerTon: BigDecimal!
+  totalPrice: BigDecimal!
+  currency: String!
+  createdAt: BigInt!
+  expiresAt: BigInt
+  isActive: Boolean!
+
+  purchases: [Purchase!]! @derivedFrom(field: "listing")
+}
+
+type Purchase @entity {
+  "Purchase event ID"
+  id: ID!
+  listing: Listing!
+  buyer: Account!
+  amount: BigInt!
+  totalPrice: BigDecimal!
+  currency: String!
+  timestamp: BigInt!
+  blockNumber: BigInt!
+  transactionHash: Bytes!
+}
+
+# Guild and Community Entities
+type Guild @entity {
+  "Guild ID"
+  id: ID!
+  name: String!
+  description: String
+  creator: Account!
+  members: [GuildMember!]! @derivedFrom(field: "guild")
+  totalRetired: BigInt!
+  totalMembers: Int!
+  createdAt: BigInt!
+  updatedAt: BigInt!
+
+  # Achievements
+  level: Int!
+  experience: BigInt!
+  achievements: [String!]!
+  rank: Int!
+}
+
+type GuildMember @entity {
+  "Composite: guildId-accountAddress"
+  id: ID!
+  guild: Guild!
+  account: Account!
+  role: GuildRole!
+  joinedAt: BigInt!
+  contributions: BigInt!
+  lastActive: BigInt!
+}
+
+enum GuildRole {
+  LEADER
+  OFFICER
+  MEMBER
+}
+
+# Planet and GameFi Entities
+type PlanetState @entity {
+  "Singleton entity"
+  id: ID!
+
+  # Global Stats
+  totalRetired: BigInt!
+  totalActiveUsers: Int!
+  totalGuilds: Int!
+  totalProjects: Int!
+
+  # Planet Health
+  healthScore: BigInt!
+  treeLevel: Int!
+  experience: BigInt!
+
+  # Market Stats
+  totalVolume: BigDecimal!
+  averagePrice: BigDecimal!
+
+  # Timestamps
+  lastUpdated: BigInt!
+  createdAt: BigInt!
+}
+
+type Leaderboard @entity {
+  "Composite: type-period"
+  id: ID!
+  type: LeaderboardType!
+  period: LeaderboardPeriod!
+  entries: [LeaderboardEntry!]! @derivedFrom(field: "leaderboard")
+  updatedAt: BigInt!
+}
+
+enum LeaderboardType {
+  INDIVIDUAL_RETIREMENT
+  GUILD_RETIREMENT
+  INDIVIDUAL_PURCHASE
+  GUILD_PURCHASE
+}
+
+enum LeaderboardPeriod {
+  DAILY
+  WEEKLY
+  MONTHLY
+  ALL_TIME
+}
+
+type LeaderboardEntry @entity {
+  "Composite: leaderboardId-accountAddress/guildId"
+  id: ID!
+  leaderboard: Leaderboard!
+  account: Account # null for guild leaderboards
+  guild: Guild # null for individual leaderboards
+  score: BigInt!
+  rank: Int!
+  updatedAt: BigInt!
+}
+
+# Analytics and Reporting Entities
+type DailyStats @entity {
+  "Date in YYYY-MM-DD format"
+  id: ID!
+  date: String!
+  timestamp: BigInt!
+
+  # Retirement Stats
+  totalRetired: BigInt!
+  uniqueRetirers: Int!
+  averageRetirement: BigInt!
+
+  # Market Stats
+  totalVolume: BigDecimal!
+  totalTransactions: Int!
+  averagePrice: BigDecimal!
+
+  # User Stats
+  newUsers: Int!
+  activeUsers: Int!
+  newGuilds: Int!
+}
+
+type AuditTrail @entity {
+  "HCS message hash"
+  id: ID!
+  hash: Bytes!
+  timestamp: BigInt!
+  operator: Account!
+  data: String!
+  signature: Bytes!
+  verified: Boolean!
+
+  # Related entity
+  retirement: Retirement
+  transaction: Bytes
+}

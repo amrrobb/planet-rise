@@ -22,7 +22,11 @@
       "Read(//Users/ammar.robb/Documents/**)",
       "Bash(mkdir:*)",
       "WebFetch(domain:docs.reown.com)",
-      "Bash(tree:*)"
+      "Bash(tree:*)",
+      "Bash(npx hardhat compile:*)",
+      "Bash(lsof:*)",
+      "Bash(xargs kill:*)",
+      "Bash(PORT=3003 pnpm run dev)"
     ],
     "deny": [],
     "ask": []

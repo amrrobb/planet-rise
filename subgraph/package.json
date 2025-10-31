@@ -1,0 +1,20 @@
+{
+  "name": "planetrise-subgraph",
+  "version": "0.1.0",
+  "description": "PlanetRise Carbon Credit Subgraph",
+  "scripts": {
+    "codegen": "graph codegen",
+    "build": "graph build",
+    "deploy": "graph deploy --product hosted-service",
+    "deploy-local": "graph deploy --node http://localhost:8020/ --ipfs http://localhost:5001",
+    "test": "graph test",
+    "auth": "graph auth --product hosted-service"
+  },
+  "dependencies": {
+    "@graphprotocol/graph-cli": "0.69.0",
+    "@graphprotocol/graph-ts": "0.31.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

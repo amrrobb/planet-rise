@@ -1,0 +1,341 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User Management
+model User {
+  id                String   @id @default(cuid())
+  walletAddress     String   @unique
+  email             String?  @unique
+  username          String?  @unique
+  profilePicture    String?
+  bio               String?
+  totalCO2Retired   BigInt   @default(0)
+  treeLevel         Int      @default(0)
+  experience        BigInt   @default(0)
+  guildId           String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  lastActiveAt      DateTime @default(now())
+
+  // Relations
+  guild           Guild?           @relation(fields: [guildId], references: [id])
+  retirements     Retirement[]
+  purchases       Purchase[]
+  achievements    UserAchievement[]
+  transactions    Transaction[]
+
+  @@map("users")
+}
+
+// Guild System
+model Guild {
+  id              String   @id @default(cuid())
+  name            String
+  description     String?
+  logo            String?
+  totalCO2Retired BigInt   @default(0)
+  totalMembers    Int      @default(1)
+  level           Int      @default(1)
+  experience      BigInt   @default(0)
+  rank            Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  members        GuildMember[]
+  achievements   GuildAchievement[]
+  retirements    Retirement[]
+
+  @@map("guilds")
+}
+
+model GuildMember {
+  id           String   @id @default(cuid())
+  guildId      String
+  userId       String
+  role         GuildRole @default(MEMBER)
+  contributions BigInt   @default(0)
+  joinedAt     DateTime @default(now())
+  lastActiveAt DateTime @default(now())
+
+  // Relations
+  guild Guild @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([guildId, userId])
+  @@map("guild_members")
+}
+
+enum GuildRole {
+  LEADER
+  OFFICER
+  MEMBER
+}
+
+// Carbon Projects
+model CarbonProject {
+  id                String   @id @default(cuid())
+  contractAddress   String   @unique
+  name              String
+  description       String
+  location          String
+  category          String
+  methodology       String
+  registry          String
+  registryId        String
+  vintage           Int
+  totalSupply       BigInt
+  availableSupply   BigInt
+  pricePerTon       Decimal
+  projectDeveloper  String
+  certifications    String[]
+  status            ProjectStatus @default(ACTIVE)
+  isVerified        Boolean  @default(false)
+  verificationDate  DateTime?
+  verifier          String?
+  ipfsHash          String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  retirements Retirement[]
+  listings    Listing[]
+  purchases   Purchase[]
+  images      ProjectImage[]
+
+  @@map("carbon_projects")
+}
+
+model ProjectImage {
+  id         String @id @default(cuid())
+  projectId  String
+  imageUrl   String
+  alt        String?
+  isPrimary  Boolean @default(false)
+
+  // Relations
+  project CarbonProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_images")
+}
+
+enum ProjectStatus {
+  ACTIVE
+  SOLD_OUT
+  RETIRED
+  SUSPENDED
+  VERIFIED
+}
+
+// Retirement Records
+model Retirement {
+  id               String   @id @default(cuid())
+  retirerId        String
+  projectId        String
+  guildId          String?
+  amount           BigInt
+  reason           String
+  dedication       String?
+  certificateId    String
+  metadataUri      String?
+  ipfsHash         String?
+  zkProof          String?
+  transactionHash  String
+  blockNumber      BigInt
+  timestamp        DateTime @default(now())
+
+  // Relations
+  retirer User           @relation(fields: [retirerId], references: [id])
+  project CarbonProject  @relation(fields: [projectId], references: [id])
+  guild   Guild?         @relation(fields: [guildId], references: [id])
+
+  @@map("retirements")
+}
+
+// Marketplace
+model Listing {
+  id            String   @id @default(cuid())
+  projectId     String
+  sellerId      String
+  amount        BigInt
+  pricePerTon   Decimal
+  totalPrice    Decimal
+  currency      String
+  createdAt     DateTime @default(now())
+  expiresAt     DateTime?
+  isActive      Boolean  @default(true)
+
+  // Relations
+  project   CarbonProject @relation(fields: [projectId], references: [id])
+  seller    User          @relation(fields: [sellerId], references: [id])
+  purchases Purchase[]
+
+  @@map("listings")
+}
+
+model Purchase {
+  id               String   @id @default(cuid())
+  listingId        String
+  buyerId          String
+  amount           BigInt
+  totalPrice       Decimal
+  currency         String
+  transactionHash  String
+  blockNumber      BigInt
+  timestamp        DateTime @default(now())
+
+  // Relations
+  listing Listing @relation(fields: [listingId], references: [id])
+  buyer   User    @relation(fields: [buyerId], references: [id])
+
+  @@map("purchases")
+}
+
+// Planet State
+model PlanetState {
+  id               String   @id @default("global")
+  totalRetired     BigInt   @default(0)
+  totalActiveUsers Int      @default(0)
+  totalGuilds      Int      @default(0)
+  totalProjects    Int      @default(0)
+  healthScore      Int      @default(50)
+  treeLevel        Int      @default(0)
+  experience       BigInt   @default(0)
+  totalVolume      Decimal  @default(0)
+  averagePrice     Decimal  @default(0)
+  lastUpdated      DateTime @default(now())
+  createdAt        DateTime @default(now())
+
+  @@map("planet_state")
+}
+
+// Achievements
+model Achievement {
+  id          String @id @default(cuid())
+  name        String
+  description String
+  icon        String
+  category    String
+  condition   String // JSON string describing unlock condition
+  rewardXp    BigInt
+  isSecret    Boolean @default(false)
+
+  // Relations
+  userAchievements  UserAchievement[]
+  guildAchievements GuildAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String
+  progress      BigInt   @default(0)
+  isUnlocked    Boolean  @default(false)
+  unlockedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}
+
+model GuildAchievement {
+  id            String   @id @default(cuid())
+  guildId       String
+  achievementId String
+  progress      BigInt   @default(0)
+  isUnlocked    Boolean  @default(false)
+  unlockedAt    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  guild       Guild       @relation(fields: [guildId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([guildId, achievementId])
+  @@map("guild_achievements")
+}
+
+// Transactions
+model Transaction {
+  id               String   @id @default(cuid())
+  userId           String
+  type             TransactionType
+  amount           BigInt
+  currency         String
+  transactionHash  String
+  blockNumber      BigInt
+  timestamp        DateTime @default(now())
+  status           String
+  gasUsed          BigInt?
+  gasPrice         String?
+  metadata         Json?    // Additional transaction data
+
+  // Relations
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("transactions")
+}
+
+enum TransactionType {
+  RETIREMENT
+  PURCHASE
+  LISTING
+  GUILD_JOIN
+  ACHIEVEMENT
+}
+
+// Analytics
+model DailyStats {
+  id               String   @id @default(cuid())
+  date             String   @unique // YYYY-MM-DD format
+  timestamp        DateTime @default(now())
+
+  // Retirement Stats
+  totalRetired     BigInt   @default(0)
+  uniqueRetirers   Int      @default(0)
+  averageRetirement BigInt  @default(0)
+
+  // Market Stats
+  totalVolume      Decimal  @default(0)
+  totalTransactions Int     @default(0)
+  averagePrice     Decimal  @default(0)
+
+  // User Stats
+  newUsers         Int      @default(0)
+  activeUsers      Int      @default(0)
+  newGuilds        Int      @default(0)
+
+  @@map("daily_stats")
+}
+
+// Audit Trail
+model AuditTrail {
+  id           String   @id @default(cuid())
+  hash         String   @unique
+  timestamp    DateTime @default(now())
+  operator     String
+  data         String
+  signature    String
+  verified     Boolean  @default(false)
+  retirementId String?
+  transaction  String?
+
+  @@map("audit_trail")
+}

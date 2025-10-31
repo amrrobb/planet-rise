@@ -1,0 +1,93 @@
+specVersion: 0.0.5
+schema:
+  file: ./schema.graphql
+dataSources:
+  # CO2E Token Contract
+  - kind: ethereum
+    name: CO2EToken
+    network: hedera-testnet
+    source:
+      address: "0.0.1234567" # Replace with actual deployed address
+      abi: CO2EToken
+      startBlock: 1
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - Token
+        - Account
+        - Transfer
+      abis:
+        - name: CO2EToken
+          file: ./abis/CO2EToken.json
+      eventHandlers:
+        - event: Transfer(indexed address,indexed address,indexed uint256)
+          handler: handleTransfer
+        - event: Mint(indexed address,uint256)
+          handler: handleMint
+        - event: Burn(indexed address,uint256)
+          handler: handleBurn
+      file: ./src/co2e-token.ts
+
+  # RetireSBT Contract
+  - kind: ethereum
+    name: RetireSBT
+    network: hedera-testnet
+    source:
+      address: "0.0.1234568" # Replace with actual deployed address
+      abi: RetireSBT
+      startBlock: 1
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - RetirementCertificate
+        - Retirement
+        - CarbonProject
+      abis:
+        - name: RetireSBT
+          file: ./abis/RetireSBT.json
+      eventHandlers:
+        - event: RetirementMinted(indexed uint256,indexed address,uint256,string,bytes32)
+          handler: handleRetirementMinted
+        - event: MetadataUpdated(indexed uint256,string)
+          handler: handleMetadataUpdated
+      file: ./src/retire-sbt.ts
+
+  # PlanetRiseManager Contract
+  - kind: ethereum
+    name: PlanetRiseManager
+    network: hedera-testnet
+    source:
+      address: "0.0.1234569" # Replace with actual deployed address
+      abi: PlanetRiseManager
+      startBlock: 1
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - CarbonProject
+        - RetirementEvent
+        - Guild
+        - PlanetState
+        - Marketplace
+      abis:
+        - name: PlanetRiseManager
+          file: ./abis/PlanetRiseManager.json
+      eventHandlers:
+        - event: CarbonProjectRegistered(indexed uint256,string,string,uint256,uint256)
+          handler: handleCarbonProjectRegistered
+        - event: CarbonRetired(indexed address,indexed uint256,uint256,string,bytes32)
+          handler: handleCarbonRetired
+        - event: GuildCreated(indexed uint256,string,indexed address)
+          handler: handleGuildCreated
+        - event: PlanetStateUpdated(uint256,uint256,uint256)
+          handler: handlePlanetStateUpdated
+        - event: CarbonListed(indexed uint256,uint256,uint256)
+          handler: handleCarbonListed
+        - event: CarbonPurchased(indexed uint256,indexed address,uint256,uint256)
+          handler: handleCarbonPurchased
+      file: ./src/planet-rise-manager.ts

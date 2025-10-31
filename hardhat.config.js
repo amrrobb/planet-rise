@@ -28,11 +28,11 @@ module.exports = {
       url: "http://127.0.0.1:8545",
       chainId: 1337,
     },
-    // Hedera Testnet (Previewnet)
-    previewnet: {
-      url: process.env.HEDERA_PREVIEWNET_URL || "https://previewnet.hashio.io/api",
+    // Hedera Testnet (NOT Previewnet)
+    testnet: {
+      url: process.env.HEDERA_TESTNET_URL || "https://testnet.hashio.io/api",
       accounts: process.env.HEDERA_OPERATOR_KEY ? [process.env.HEDERA_OPERATOR_KEY] : [],
-      chainId: 297,
+      chainId: 296,
     },
     // Hedera Mainnet
     mainnet: {
@@ -43,18 +43,18 @@ module.exports = {
   },
   etherscan: {
     apiKey: {
-      // Hedera previewnet API key
-      hederaPreviewnet: process.env.HEDERA_API_KEY || "",
+      // Hedera testnet API key
+      hederaTestnet: process.env.HEDERA_API_KEY || "",
       // Hedera mainnet API key
       mainnet: process.env.HEDERA_API_KEY || "",
     },
     customChains: [
       {
-        network: "hederaPreviewnet",
-        chainId: 297,
+        network: "hederaTestnet",
+        chainId: 296,
         urls: {
-          apiURL: "https://previewnet.hashscan.io/api",
-          browserURL: "https://previewnet.hashscan.io",
+          apiURL: "https://testnet.hashscan.io/api",
+          browserURL: "https://testnet.hashscan.io",
         },
       },
       {
