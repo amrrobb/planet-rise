@@ -1,0 +1,80 @@
+<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Healthy planet gradient -->
+    <radialGradient id="healthyGradient" cx="35%" cy="35%">
+      <stop offset="0%" style="stop-color:#81C784;stop-opacity:1" />
+      <stop offset="40%" style="stop-color:#4CAF50;stop-opacity:1" />
+      <stop offset="80%" style="stop-color:#2E7D32;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1B5E20;stop-opacity:1" />
+    </radialGradient>
+
+    <!-- Glow effect -->
+    <radialGradient id="greenGlow" cx="50%" cy="50%">
+      <stop offset="0%" style="stop-color:#A5D6A7;stop-opacity:0.6" />
+      <stop offset="50%" style="stop-color:#4CAF50;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#2E7D32;stop-opacity:0" />
+    </radialGradient>
+
+    <!-- Atmosphere gradient -->
+    <radialGradient id="atmosphereGradient" cx="50%" cy="50%">
+      <stop offset="70%" style="stop-color:#E8F5E9;stop-opacity:0.3" />
+      <stop offset="90%" style="stop-color:#C8E6C9;stop-opacity:0.2" />
+      <stop offset="100%" style="stop-color:#A5D6A7;stop-opacity:0.1" />
+    </radialGradient>
+  </defs>
+
+  <!-- Background glow -->
+  <circle cx="150" cy="150" r="140" fill="url(#greenGlow)" opacity="0.4">
+    <animate attributeName="r" values="140;145;140" dur="4s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.4;0.6;0.4" dur="4s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Planet -->
+  <circle cx="150" cy="150" r="100" fill="url(#healthyGradient)" />
+
+  <!-- Atmosphere layer -->
+  <circle cx="150" cy="150" r="100" fill="none" stroke="url(#atmosphereGradient)" stroke-width="8" opacity="0.7" />
+
+  <!-- Continents (simplified) -->
+  <!-- Africa/Europe -->
+  <path d="M 140 120 Q 150 110, 160 115 T 165 130 Q 155 135, 145 128 T 140 120" fill="#1B5E20" opacity="0.8" />
+
+  <!-- Americas -->
+  <path d="M 110 140 Q 115 130, 125 135 T 130 150 Q 120 155, 115 148 T 110 140" fill="#1B5E20" opacity="0.7" />
+
+  <!-- Asia -->
+  <path d="M 170 140 Q 180 135, 190 140 T 195 155 Q 185 160, 175 153 T 170 140" fill="#1B5E20" opacity="0.8" />
+
+  <!-- Forest patches (darker green) -->
+  <circle cx="150" cy="125" r="8" fill="#1B5E20" opacity="0.6" />
+  <circle cx="125" cy="145" r="6" fill="#1B5E20" opacity="0.5" />
+  <circle cx="180" cy="150" r="7" fill="#1B5E20" opacity="0.6" />
+  <circle cx="160" cy="165" r="5" fill="#1B5E20" opacity="0.5" />
+
+  <!-- Trees on surface -->
+  <g id="tree">
+    <line x1="0" y1="0" x2="0" y2="-8" stroke="#1B5E20" stroke-width="2" />
+    <circle cx="0" cy="-8" r="4" fill="#2E7D32" />
+  </g>
+
+  <use href="#tree" transform="translate(130, 140) rotate(15)" />
+  <use href="#tree" transform="translate(170, 145) rotate(-20)" />
+  <use href="#tree" transform="translate(145, 165) rotate(5)" />
+  <use href="#tree" transform="translate(185, 155) rotate(-10)" />
+
+  <!-- Clouds -->
+  <g opacity="0.4">
+    <ellipse cx="120" cy="110" rx="15" ry="8" fill="white" opacity="0.7" />
+    <ellipse cx="180" cy="125" rx="12" ry="6" fill="white" opacity="0.6" />
+    <ellipse cx="150" cy="190" rx="18" ry="9" fill="white" opacity="0.7" />
+  </g>
+
+  <!-- Health indicator -->
+  <text x="150" y="250" text-anchor="middle" font-family="Inter, Arial" font-size="16" font-weight="600" fill="#4CAF50">Planet Health: 95%</text>
+
+  <!-- Animated pulse -->
+  <circle cx="150" cy="150" r="100" fill="none" stroke="#4CAF50" stroke-width="2" opacity="0">
+    <animate attributeName="r" values="100;120;100" dur="3s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.8;0;0.8" dur="3s" repeatCount="indefinite" />
+  </circle>
+</svg>

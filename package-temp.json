@@ -1,0 +1,16 @@
+{
+  "name": "planetrise-minimal",
+  "version": "0.1.0",
+  "description": "PlanetRise - Minimal Hedera Integration Test",
+  "private": true,
+  "dependencies": {
+    "@hashgraph/sdk": "^2.35.0",
+    "ipfs-http-client": "^60.0.1",
+    "pinata": "^2.1.0",
+    "@reclaimprotocol/js-sdk": "^2.1.1",
+    "@reclaimprotocol/zk-fetch": "^0.2.1"
+  },
+  "scripts": {
+    "test-hedera": "node test-hedera-integration.js"
+  }
+}

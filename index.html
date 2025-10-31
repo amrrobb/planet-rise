@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>PlanetRise - Carbon Impact Visualization</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<style>
+			@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			html, body {
+				height: 100%;
+				background: linear-gradient(135deg, #0a0f14 0%, #0d1518 50%, #0a1114 100%);
+				overflow: hidden;
+				font-family: 'Inter', system-ui, sans-serif;
+				color: #e8f5e9;
+			}
+
+			#main-container {
+				display: flex;
+				height: 100vh;
+				position: relative;
+			}
+
+			#left-panel {
+				flex: 1;
+				position: relative;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background: linear-gradient(135deg, #0a0f14 0%, #0d1518 50%, #0a1114 100%);
+			}
+
+			#right-panel {
+				width: 380px;
+				background: rgba(10, 15, 20, 0.8);
+				backdrop-filter: blur(20px);
+				border-left: 1px solid rgba(76, 175, 80, 0.2);
+				padding: 40px 30px;
+				display: flex;
+				flex-direction: column;
+				gap: 30px;
+			}
+
+			.header {
+				text-align: center;
+			}
+
+			.header h1 {
+				font-size: 28px;
+				font-weight: 600;
+				margin-bottom: 8px;
+				background: linear-gradient(135deg, #4caf50, #81c784);
+				-webkit-background-clip: text;
+				-webkit-text-fill-color: transparent;
+				background-clip: text;
+			}
+
+			.header p {
+				font-size: 14px;
+				color: rgba(255, 255, 255, 0.6);
+				font-weight: 400;
+			}
+
+			.contribution-card {
+				background: rgba(76, 175, 80, 0.08);
+				border: 1px solid rgba(76, 175, 80, 0.2);
+				border-radius: 16px;
+				padding: 24px;
+			}
+
+			.contribution-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				margin-bottom: 20px;
+			}
+
+			.contribution-title {
+				font-size: 16px;
+				font-weight: 500;
+				color: rgba(255, 255, 255, 0.9);
+			}
+
+			.level-badge {
+				background: linear-gradient(135deg, #4caf50, #66bb6a);
+				color: white;
+				padding: 6px 12px;
+				border-radius: 20px;
+				font-size: 14px;
+				font-weight: 600;
+			}
+
+			.level-slider {
+				margin-bottom: 16px;
+			}
+
+			.slider-container {
+				display: flex;
+				align-items: center;
+				gap: 16px;
+				margin-bottom: 8px;
+			}
+
+			.slider-label {
+				font-size: 13px;
+				color: rgba(255, 255, 255, 0.7);
+				min-width: 80px;
+			}
+
+			.slider-value {
+				font-size: 16px;
+				font-weight: 600;
+				color: #4caf50;
+				min-width: 40px;
+				text-align: right;
+			}
+
+			input[type="range"] {
+				flex: 1;
+				height: 6px;
+				background: rgba(76, 175, 80, 0.2);
+				border-radius: 3px;
+				outline: none;
+				-webkit-appearance: none;
+			}
+
+			input[type="range"]::-webkit-slider-thumb {
+				-webkit-appearance: none;
+				width: 20px;
+				height: 20px;
+				background: linear-gradient(135deg, #4caf50, #66bb6a);
+				border-radius: 50%;
+				cursor: pointer;
+				box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+			}
+
+			.stats-grid {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 16px;
+			}
+
+			.stat-item {
+				background: rgba(255, 255, 255, 0.04);
+				border: 1px solid rgba(255, 255, 255, 0.1);
+				border-radius: 12px;
+				padding: 16px;
+				text-align: center;
+			}
+
+			.stat-value {
+				font-size: 24px;
+				font-weight: 600;
+				color: #4caf50;
+				margin-bottom: 4px;
+			}
+
+			.stat-label {
+				font-size: 12px;
+				color: rgba(255, 255, 255, 0.6);
+				text-transform: uppercase;
+				letter-spacing: 0.5px;
+			}
+
+			.action-btn {
+				background: linear-gradient(135deg, #4caf50, #66bb6a);
+				border: none;
+				color: white;
+				padding: 14px 24px;
+				border-radius: 12px;
+				font-size: 15px;
+				font-weight: 500;
+				cursor: pointer;
+				transition: all 0.3s ease;
+				box-shadow: 0 4px 16px rgba(76, 175, 80, 0.3);
+			}
+
+			.action-btn:hover {
+				transform: translateY(-2px);
+				box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+			}
+
+			.visualization-info {
+				background: rgba(255, 255, 255, 0.04);
+				border-radius: 12px;
+				padding: 20px;
+			}
+
+			.info-title {
+				font-size: 14px;
+				font-weight: 500;
+				margin-bottom: 12px;
+				color: rgba(255, 255, 255, 0.9);
+			}
+
+			.info-item {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				padding: 8px 0;
+				font-size: 13px;
+			}
+
+			.info-label {
+				color: rgba(255, 255, 255, 0.6);
+			}
+
+			.info-value {
+				color: #4caf50;
+				font-weight: 500;
+			}
+
+			canvas {
+				display: block;
+				width: 100%;
+				height: 100%;
+				position: absolute;
+				top: 0;
+				left: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="main-container">
+			<div id="left-panel">
+				<canvas id="c"></canvas>
+			</div>
+
+			<div id="right-panel">
+				<div class="header">
+					<h1>PlanetRise</h1>
+					<p>Global Carbon Impact Visualization</p>
+				</div>
+
+				<div class="contribution-card">
+					<div class="contribution-header">
+						<span class="contribution-title">Contribution Level</span>
+						<span class="level-badge" id="levelBadge">28</span>
+					</div>
+					<div class="level-slider">
+						<div class="slider-container">
+							<span class="slider-label">Impact</span>
+							<span class="slider-value" id="levelValue">28%</span>
+						</div>
+						<input id="level" type="range" min="0" max="100" value="28" />
+					</div>
+				</div>
+
+				<div class="stats-grid">
+					<div class="stat-item">
+						<div class="stat-value" id="treesCount">168</div>
+						<div class="stat-label">Trees</div>
+					</div>
+					<div class="stat-item">
+						<div class="stat-value" id="co2Value">2.4t</div>
+						<div class="stat-label">CO₂ Saved</div>
+					</div>
+					<div class="stat-item">
+						<div class="stat-value" id="regionValue">12</div>
+						<div class="stat-label">Regions</div>
+					</div>
+					<div class="stat-item">
+						<div class="stat-value" id="rankValue">#7</div>
+						<div class="stat-label">Rank</div>
+					</div>
+				</div>
+
+				<button class="action-btn" id="pulse">Launch Pulse Initiative</button>
+
+				<div class="visualization-info">
+					<div class="info-title">Active Metrics</div>
+					<div class="info-item">
+						<span class="info-label">Network Coverage</span>
+						<span class="info-value" id="coverageValue">28%</span>
+					</div>
+					<div class="info-item">
+						<span class="info-label">Growth Rate</span>
+						<span class="info-value" id="growthValue">+12%</span>
+					</div>
+					<div class="info-item">
+						<span class="info-label">Efficiency</span>
+						<span class="info-value" id="efficiencyValue">94%</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ES MODULES from unpkg (reliable) -->
+		<script type="importmap">
+		{
+			"imports": {
+				"three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+				"three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+			}
+		}
+		</script>
+		<script type="module">
+			import * as THREE from "three";
+			import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+			// ------- Renderer / Scene / Camera -------
+			const canvas = document.getElementById("c");
+			const renderer = new THREE.WebGLRenderer({
+				canvas,
+				antialias: true,
+				alpha: true
+			});
+			renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+			renderer.setSize(window.innerWidth * 0.7, window.innerHeight);
+			renderer.setClearColor(0x000000, 1); // Black background
+			renderer.toneMapping = THREE.ACESFilmicToneMapping;
+			renderer.toneMappingExposure = 1.2;
+
+			const scene = new THREE.Scene();
+
+			const camera = new THREE.PerspectiveCamera(
+				45,
+				(window.innerWidth * 0.7) / window.innerHeight,
+				0.1,
+				200
+			);
+			camera.position.set(0, 0.8, 3.8);
+
+			const controls = new OrbitControls(camera, renderer.domElement);
+			controls.enableDamping = true;
+			controls.enableZoom = false;
+			controls.enablePan = false;
+			controls.minPolarAngle = Math.PI * 0.3;
+			controls.maxPolarAngle = Math.PI * 0.7;
+
+			// Professional lighting setup
+			const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+			scene.add(ambientLight);
+
+			const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+			keyLight.position.set(5, 4, 3);
+			keyLight.castShadow = true;
+			scene.add(keyLight);
+
+			const fillLight = new THREE.DirectionalLight(0x66bb6a, 0.6);
+			fillLight.position.set(-3, 2, -4);
+			scene.add(fillLight);
+
+			const rimLight = new THREE.DirectionalLight(0x4caf50, 0.8);
+			rimLight.position.set(0, -2, -5);
+			scene.add(rimLight);
+
+			// Debug objects removed - Earth is now working properly
+
+			// ------- Earth (simplified but professional) -------
+			const earthGeo = new THREE.SphereGeometry(1.2, 64, 64);
+
+			// Create simple land/ocean pattern
+			const colors = [];
+			const pos = earthGeo.attributes.position;
+
+			for (let i = 0; i < pos.count; i++) {
+				const v = new THREE.Vector3().fromBufferAttribute(pos, i).normalize();
+
+				// Simple landmass pattern
+				const landPattern =
+					Math.sin(v.x * 2) * Math.cos(v.y * 2) +
+					Math.sin(v.z * 4) * 0.3 +
+					Math.cos(v.x * v.y * 6) * 0.2;
+
+				const isLand = landPattern > 0.1;
+
+				let c;
+				if (isLand) {
+					// Land - brighter green
+					c = new THREE.Color(0x4caf50); // Material green
+				} else {
+					// Ocean - brighter blue
+					c = new THREE.Color(0x2196f3); // Material blue
+				}
+
+				colors.push(c.r, c.g, c.b);
+			}
+
+			earthGeo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+
+			// Enhanced Earth material for better visibility
+			const earthMat = new THREE.MeshPhongMaterial({
+				vertexColors: true,
+				shininess: 10,
+				specular: 0x222222,
+				emissive: 0x112200,
+				emissiveIntensity: 0.1
+			});
+
+			const earth = new THREE.Mesh(earthGeo, earthMat);
+			earth.position.set(0, 0, 0);
+			scene.add(earth);
+
+			console.log("Earth created and added to scene");
+			console.log("Earth position:", earth.position);
+			console.log("Earth visible:", earth.visible);
+
+			// ------- Multi-layered Aura Ring System -------
+			const auraGroup = new THREE.Group();
+			scene.add(auraGroup);
+
+			// Outer glow ring
+			const outerRingGeo = new THREE.RingGeometry(2.3, 2.8, 128);
+			const outerRing = new THREE.Mesh(
+				outerRingGeo,
+				new THREE.MeshBasicMaterial({
+					color: 0x4caf50,
+					transparent: true,
+					opacity: 0.15,
+					side: THREE.DoubleSide,
+				})
+			);
+			outerRing.rotation.x = -Math.PI / 2.5;
+			auraGroup.add(outerRing);
+
+			// Main energy ring
+			const mainRingGeo = new THREE.RingGeometry(1.6, 2.0, 128);
+			const mainRing = new THREE.Mesh(
+				mainRingGeo,
+				new THREE.MeshBasicMaterial({
+					color: 0x66bb6a,
+					transparent: true,
+					opacity: 0.6,
+					side: THREE.DoubleSide,
+				})
+			);
+			mainRing.rotation.x = -Math.PI / 2.3;
+			auraGroup.add(mainRing);
+
+			// Inner pulse ring
+			const innerRingGeo = new THREE.RingGeometry(1.4, 1.7, 128);
+			const innerRing = new THREE.Mesh(
+				innerRingGeo,
+				new THREE.MeshBasicMaterial({
+					color: 0x81c784,
+					transparent: true,
+					opacity: 0.8,
+					side: THREE.DoubleSide,
+				})
+			);
+			innerRing.rotation.x = -Math.PI / 2.1;
+			auraGroup.add(innerRing);
+
+			// Energy particles around ring
+			const particleCount = 200;
+			const particles = new THREE.BufferGeometry();
+			const particlePositions = new Float32Array(particleCount * 3);
+			const particleColors = new Float32Array(particleCount * 3);
+
+			for (let i = 0; i < particleCount; i++) {
+				const angle = (i / particleCount) * Math.PI * 2;
+				const radius = 1.8 + Math.random() * 0.4;
+
+				particlePositions[i * 3] = Math.cos(angle) * radius;
+				particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 0.3;
+				particlePositions[i * 3 + 2] = Math.sin(angle) * radius;
+
+				const color = new THREE.Color().setHSL(0.35, 0.8, 0.6);
+				particleColors[i * 3] = color.r;
+				particleColors[i * 3 + 1] = color.g;
+				particleColors[i * 3 + 2] = color.b;
+			}
+
+			particles.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+			particles.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+
+			const particleMaterial = new THREE.PointsMaterial({
+				size: 0.03,
+				vertexColors: true,
+				transparent: true,
+				opacity: 0.8,
+				blending: THREE.AdditiveBlending
+			});
+
+			const particleSystem = new THREE.Points(particles, particleMaterial);
+			auraGroup.add(particleSystem);
+
+			// Store reference to aura system for animation
+			const auraSystem = {
+				outerRing,
+				mainRing,
+				innerRing,
+				particleSystem,
+				auraGroup
+			};
+
+			// ------- Trees (pool) -------
+			const treeGroup = new THREE.Group();
+			scene.add(treeGroup);
+
+			const trunkGeo = new THREE.CylinderGeometry(0.012, 0.018, 0.12, 6);
+			const leafGeo = new THREE.ConeGeometry(0.06, 0.18, 6);
+			const trunkMat = new THREE.MeshStandardMaterial({
+				color: 0x6b4a2b,
+				roughness: 0.85,
+				metalness: 0.0,
+			});
+			const leafMat = new THREE.MeshStandardMaterial({
+				color: 0x4aff4a,
+				roughness: 0.2,
+				metalness: 0.1,
+			});
+
+			const MAX_TREES = 600;
+			const R = 1.25;
+
+			// Simple PRNG
+			function lcg(seed) {
+				let s = seed >>> 0;
+				return () => (s = (1664525 * s + 1013904223) >>> 0) / 0xffffffff;
+			}
+			const rand = lcg(1337);
+
+			const treePool = [];
+			for (let i = 0; i < MAX_TREES; i++) {
+				// Generate random position on sphere surface
+				const u = rand() * 2 - 1;
+				const theta = rand() * Math.PI * 2;
+				const phi = Math.acos(THREE.MathUtils.clamp(u, -1, 1));
+
+				// Convert spherical to Cartesian coordinates
+				const n = new THREE.Vector3(
+					Math.sin(phi) * Math.cos(theta),
+					Math.cos(phi),
+					Math.sin(phi) * Math.sin(theta)
+				);
+
+				// Position tree slightly above Earth surface
+				const pos3 = n.clone().multiplyScalar(R + 0.01);
+
+				const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+				const leaf = new THREE.Mesh(leafGeo, leafMat);
+				const tree = new THREE.Group();
+
+				// Adjust positions for larger tree parts
+				trunk.position.y = 0.06;
+				leaf.position.y = 0.15;
+				tree.add(trunk);
+				tree.add(leaf);
+
+				// Orient tree to point outward from Earth center
+				tree.quaternion.setFromUnitVectors(
+					new THREE.Vector3(0, 1, 0),
+					n.clone().normalize()
+				);
+				tree.position.copy(pos3);
+
+				// Start visible and scaled for testing
+				tree.scale.setScalar(0.8);
+				tree.visible = false; // Will be controlled by level
+
+				treeGroup.add(tree);
+				treePool.push(tree);
+			}
+
+			function setLevel(level) {
+				console.log(`🎛️ setLevel called with: ${level}`);
+				level = THREE.MathUtils.clamp(level, 0, 100);
+				const visibleCount = Math.floor((level / 100) * MAX_TREES);
+				const scale = THREE.MathUtils.mapLinear(level, 0, 100, 0.3, 1.0);
+
+				console.log(`📊 Level ${level}: ${visibleCount} trees, scale ${scale.toFixed(2)}`);
+
+				// Update tree visibility
+				for (let i = 0; i < MAX_TREES; i++) {
+					const t = treePool[i];
+					const show = i < visibleCount;
+
+					if (show && !t.visible) {
+						t.visible = true;
+						t.scale.setScalar(0.1);
+					}
+					if (show) {
+						const targetScale = new THREE.Vector3(scale, scale, scale);
+						t.scale.lerp(targetScale, 0.15);
+					} else {
+						const targetScale = new THREE.Vector3(0, 0, 0);
+						t.scale.lerp(targetScale, 0.15);
+						if (t.scale.x < 0.02) t.visible = false;
+					}
+				}
+
+				// Update aura system opacity based on level
+				const auraIntensity = THREE.MathUtils.mapLinear(level, 0, 100, 0.2, 1.0);
+				auraSystem.outerRing.material.opacity = 0.15 * auraIntensity;
+				auraSystem.mainRing.material.opacity = 0.6 * auraIntensity;
+				auraSystem.innerRing.material.opacity = 0.8 * auraIntensity;
+				auraSystem.particleSystem.material.opacity = 0.8 * auraIntensity;
+
+				// Update UI elements
+				const levelValue = document.getElementById('levelValue');
+				const levelBadge = document.getElementById('levelBadge');
+				const treesCount = document.getElementById('treesCount');
+				const co2Value = document.getElementById('co2Value');
+				const regionValue = document.getElementById('regionValue');
+				const rankValue = document.getElementById('rankValue');
+				const coverageValue = document.getElementById('coverageValue');
+				const growthValue = document.getElementById('growthValue');
+				const efficiencyValue = document.getElementById('efficiencyValue');
+
+				// Update values based on level
+				if (levelValue) {
+					levelValue.textContent = level + '%';
+					console.log(`🏷️ Updated levelValue to: ${level}%`);
+				}
+				if (levelBadge) {
+					levelBadge.textContent = level;
+					console.log(`🏷️ Updated levelBadge to: ${level}`);
+				}
+				if (treesCount) {
+					treesCount.textContent = visibleCount;
+					console.log(`🌳 Updated treesCount to: ${visibleCount}`);
+				}
+				if (co2Value) co2Value.textContent = (level * 0.12).toFixed(1) + 't';
+				if (regionValue) regionValue.textContent = Math.floor(level * 0.5);
+				if (rankValue) rankValue.textContent = '#' + Math.max(1, Math.floor(100 - level * 0.9));
+				if (coverageValue) coverageValue.textContent = level + '%';
+				if (growthValue) growthValue.textContent = '+' + Math.floor(level * 0.4) + '%';
+				if (efficiencyValue) efficiencyValue.textContent = Math.floor(70 + level * 0.3) + '%';
+			}
+
+			// ------- Resize / Animate -------
+			function resize() {
+				const leftPanelWidth = window.innerWidth * 0.7;
+				const w = leftPanelWidth,
+					h = window.innerHeight;
+				renderer.setSize(w, h, false);
+				camera.aspect = w / h;
+				camera.updateProjectionMatrix();
+				console.log(`Canvas resized to: ${w}x${h}`);
+			}
+			window.addEventListener("resize", resize);
+
+			// Initial setup and debug
+			resize();
+			console.log("Three.js initialized");
+			console.log("Camera position:", camera.position);
+			console.log("Earth added to scene:", scene.children.includes(earth));
+			console.log("Canvas element:", canvas);
+
+			let t = 0;
+			function animate() {
+				requestAnimationFrame(animate);
+				t += 0.008;
+
+				// Earth rotation
+				if (earth) {
+					earth.rotation.y += 0.0015;
+				}
+
+				// Aura system animations
+				if (auraSystem) {
+					auraSystem.outerRing.rotation.z = Math.sin(t * 0.3) * 0.05;
+					auraSystem.mainRing.rotation.z = Math.sin(t * 0.5 + 1) * 0.08;
+					auraSystem.innerRing.rotation.z = Math.sin(t * 0.7 + 2) * 0.12;
+
+					// Rotate particles
+					auraSystem.particleSystem.rotation.y += 0.002;
+					auraSystem.particleSystem.rotation.x = Math.sin(t * 0.4) * 0.1;
+
+					// Pulsing effect
+					const pulseScale = 1 + Math.sin(t * 2) * 0.02;
+					auraSystem.innerRing.scale.setScalar(pulseScale);
+				}
+
+				// Debug objects removed - clean animation
+
+				controls.update();
+				renderer.render(scene, camera);
+			}
+			animate();
+
+			// ------- UI wiring -------
+			const levelInput = document.getElementById("level");
+			const pulseBtn = document.getElementById("pulse");
+
+			function updateLevelUI() {
+				const newValue = parseInt(levelInput.value, 10);
+				console.log(`🎚️ Slider moved! New value: ${newValue}`);
+				setLevel(newValue);
+			}
+
+			console.log("📡 Setting up slider event listener...");
+			levelInput.addEventListener("input", updateLevelUI);
+			console.log("✅ Slider event listener attached");
+
+			console.log("🚀 Initializing UI with current value...");
+			updateLevelUI(); // Initialize
+
+			pulseBtn.addEventListener("click", () => {
+				// Create dramatic pulse effect on all aura rings
+				const pulseTargets = [
+					{ ring: auraSystem.outerRing, target: 1.3, duration: 600 },
+					{ ring: auraSystem.mainRing, target: 1.4, duration: 500 },
+					{ ring: auraSystem.innerRing, target: 1.5, duration: 400 }
+				];
+
+				pulseTargets.forEach(({ ring, target, duration }) => {
+					const startScale = ring.scale.x;
+					const startTime = performance.now();
+
+					function animatePulse() {
+						const elapsed = performance.now() - startTime;
+						const progress = Math.min(elapsed / duration, 1);
+						const easeProgress = 1 - Math.pow(1 - progress, 3); // Ease out cubic
+
+						const scale = startScale + (target - startScale) * Math.sin(progress * Math.PI);
+						ring.scale.setScalar(scale);
+
+						if (progress < 1) {
+							requestAnimationFrame(animatePulse);
+						} else {
+							ring.scale.setScalar(1.0);
+						}
+					}
+					animatePulse();
+				});
+
+				// Flash particles
+				const originalOpacity = auraSystem.particleSystem.material.opacity;
+				auraSystem.particleSystem.material.opacity = 1.0;
+				setTimeout(() => {
+					auraSystem.particleSystem.material.opacity = originalOpacity;
+				}, 200);
+
+				// Update metrics temporarily
+				const growthElement = document.getElementById('growthValue');
+				if (growthElement) {
+					const originalGrowth = growthElement.textContent;
+					growthElement.textContent = '+25%';
+					growthElement.style.color = '#81c784';
+					setTimeout(() => {
+						growthElement.textContent = originalGrowth;
+						growthElement.style.color = '#4caf50';
+					}, 3000);
+				}
+			});
+
+			// expose globally if you want to script it from console
+			window.setLevel = setLevel;
+		</script>
+	</body>
+</html>

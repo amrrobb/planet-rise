@@ -1,0 +1,44 @@
+<svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background circle for planet -->
+  <defs>
+    <radialGradient id="planetGradient" cx="30%" cy="30%">
+      <stop offset="0%" style="stop-color:#4CAF50;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#2E7D32;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1B5E20;stop-opacity:1" />
+    </radialGradient>
+    <radialGradient id="glowGradient" cx="50%" cy="50%">
+      <stop offset="0%" style="stop-color:#81C784;stop-opacity:0.8" />
+      <stop offset="100%" style="stop-color:#4CAF50;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Planet circle -->
+  <circle cx="25" cy="25" r="18" fill="url(#planetGradient)" />
+
+  <!-- Planet glow effect -->
+  <circle cx="25" cy="25" r="22" fill="url(#glowGradient)" opacity="0.6" />
+
+  <!-- Simple continent shapes -->
+  <path d="M 15 20 Q 20 15, 25 18 T 30 22" fill="#1B5E20" opacity="0.7" />
+  <path d="M 18 28 Q 22 26, 28 29" fill="#1B5E20" opacity="0.6" />
+  <circle cx="22" cy="25" r="2" fill="#2E7D32" opacity="0.8" />
+
+  <!-- Orbiting token -->
+  <circle cx="45" cy="25" r="3" fill="#FFC107" opacity="0.9">
+    <animateTransform
+      attributeName="transform"
+      attributeType="XML"
+      type="rotate"
+      from="0 25 25"
+      to="360 25 25"
+      dur="10s"
+      repeatCount="indefinite" />
+  </circle>
+
+  <!-- Text: PlanetRise -->
+  <text x="55" y="25" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#2E7D32">Planet</text>
+  <text x="55" y="42" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#1976D2">Rise</text>
+
+  <!-- Tagline -->
+  <text x="55" y="52" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="400" fill="#455A64">RWA + GameFi Carbon Platform</text>
+</svg>
